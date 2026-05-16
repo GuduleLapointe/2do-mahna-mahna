@@ -1,0 +1,44 @@
+2DO board
+=========
+
+Version 3.0.5
+In-world teleporter board for 2DO events server.
+
+Get the latest version
+* in-world at Speculoos Lab: speculoos.world:8002:Lab
+* or from Kitely Market: https://www.kitely.com/market/product/50129545
+
+The board fetches upcoming events from 2do.directory (or a self-hosted aggregator).
+Touch an event row to teleport to the event location.
+A click on the banner opens the full calendar at https://2do.directory/
+
+
+Installation
+-------------
+* Configure your OpenSimulator [OSSL] section to allow the required
+  functions to PARCEL_GROUP_MEMBER, PARCEL_OWNER, ESTATE_MANAGER and/or
+  ESTATE_OWNER (see the list of required functions in the script)
+* Just rez the object and let the magic happen.
+* A "Configuration" notecard can be added for customization (see below).
+
+
+Rendering modes
+----------------
+* Server renderer (default): the server generates a PNG image of the board.
+  Currently only available with default API v3 events source.
+* OSdraw renderer: the board draws text locally using osDrawText.
+  Use renderer=osdraw to enable. Falls back automatically for custom sources.
+
+
+Configuration
+-------------
+Create a notecard named "Configuration" inside the prim.
+See `2DO Configuration Example` for a full list of available keys and their defaults.
+
+
+Licence and copyright
+---------------------
+(c) 2018-2026 Gudule Lapointe <gudule@speculoos.world>.
+Based on the initial work of Tom Frost <tomfrost@linkwater.org>.
+
+Licence: GPLv3
