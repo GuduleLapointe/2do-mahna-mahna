@@ -4,8 +4,8 @@
 
 $app_dir = realpath(dirname(__DIR__));
 
-$src = "legacy/lib/opensim-helpers/includes/2do-polyfill.php";
-$dest = "legacy/lib/opensim-helpers/includes/config.php";
+$src = "lib/opensim-helpers/includes/2do-polyfill.php";
+$dest = "lib/opensim-helpers/includes/config.php";
 
 if (!file_exists("$app_dir/$src")) {
     fwrite(STDERR, "[setup] Source polyfill not found: $src" . PHP_EOL);
