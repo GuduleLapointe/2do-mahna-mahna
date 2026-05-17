@@ -6,7 +6,7 @@ use Spatie\LaravelSettings\Settings;
 
 class EconomySettings extends Settings
 {
-    public string $base_economy = "";
+    public string $url_prefix = "";
 
     public static function group(): string
     {
@@ -19,7 +19,7 @@ class EconomySettings extends Settings
     public static function defaults(): array
     {
         return [
-            "base_economy" => "economy",
+            "url_prefix" => "economy",
         ];
     }
 }

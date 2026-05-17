@@ -104,7 +104,7 @@ class Settings extends SettingsPage
                     ->icon("carbon-connect")
                     ->collapsible()
                     ->schema([
-                        TextInput::make("base_helpers")
+                        TextInput::make("url_prefix")
                             ->label(__("Helpers base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
@@ -113,7 +113,7 @@ class Settings extends SettingsPage
                     ->icon("carbon-connect")
                     ->collapsible()
                     ->schema([
-                        TextInput::make("base_economy")
+                        TextInput::make("url_prefix")
                             ->label(__("Economy base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
@@ -122,7 +122,7 @@ class Settings extends SettingsPage
                     ->icon("carbon-connect")
                     ->collapsible()
                     ->schema([
-                        TextInput::make("base_events")
+                        TextInput::make("url_prefix")
                             ->label(__("Events base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),

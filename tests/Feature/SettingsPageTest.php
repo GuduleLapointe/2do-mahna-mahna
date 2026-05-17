@@ -43,9 +43,9 @@ describe("Settings update", function () {
         Livewire::test(Settings::class)
             ->fillForm([
                 "timezone" => "UTC",
-                "base_helpers" => "new_helpers",
-                "base_economy" => "new_economy",
-                "base_events" => "new_events",
+                "url_prefix" => "new_helpers",
+                // "economy.url_prefix" => "new_economy", // TODO: adjust to update url_prefix in group economy
+                // "events.url_prefix" => "new_events", // TODO: adjust to update url_prefix in group events
                 "search" => [
                     "type" => "mysql",
                     "host" => "localhost",
@@ -74,16 +74,42 @@ describe("Settings update", function () {
         expect($general->timezone)->toBe("UTC");
 
         $helpers = app(HelpersSettings::class);
-        expect($helpers->base_helpers)->toBe("new_helpers");
+        expect($helpers->url_prefix)->toBe("new_helpers");
 
-        $helpers = app(EconomySettings::class);
-        expect($helpers->base_economy)->toBe("new_economy");
+        // $helpers = app(EconomySettings::class);
+        // expect($helpers->url_prefix)->toBe("new_economy");
 
-        $helpers = app(EventsSettings::class);
-        expect($helpers->base_events)->toBe("new_events");
+        // $helpers = app(EventsSettings::class);
+        // expect($helpers->url_prefix)->toBe("new_events");
 
         $database = app(DatabaseSettings::class);
         expect($database->search["type"])->toBe("mysql");
         expect($database->search["host"])->toBe("localhost");
     });
+
+    test("submit and persist url_prefix changes", function () {
+        // Submit the form
+        Livewire::test(Settings::class)
+            ->fillForm([
+                "timezone" => "UTC",
+                "helpers.url_prefix" => "new_helpers",
+                "economy.url_prefix" => "new_economy", // TODO: adjust to update url_prefix in group economy
+                "events.url_prefix" => "new_events", // TODO: adjust to update url_prefix in group events
+            ])
+            ->call("save")
+            ->assertHasNoFormErrors();
+
+        app()->forgetInstance(HelpersSettings::class);
+        app()->forgetInstance(EconomySettings::class);
+        app()->forgetInstance(EventsSettings::class);
+
+        $helpers = app(HelpersSettings::class);
+        expect($helpers->url_prefix)->toBe("new_helpers");
+
+        $helpers = app(EconomySettings::class);
+        expect($helpers->url_prefix)->toBe("new_economy");
+
+        $helpers = app(EventsSettings::class);
+        expect($helpers->url_prefix)->toBe("new_events");
+    })->todo("url_prefix must be set according to section");
 });

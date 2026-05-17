@@ -32,9 +32,9 @@ describe("/api/user", function () {
 });
 
 beforeEach(function () {
-    $this->prefix_helpers = "/" . settings("helpers.base_helpers", "helpers");
-    $this->prefix_economy = "/" . settings("economy.base_economy", "economy");
-    $this->prefix_events = "/" . settings("events.base_events", "events");
+    $this->prefix_helpers = "/" . settings("helpers.url_prefix", "helpers");
+    $this->prefix_economy = "/" . settings("economy.url_prefix", "economy");
+    $this->prefix_events = "/" . settings("events.url_prefix", "events");
 });
 
 describe("helpers", function () {

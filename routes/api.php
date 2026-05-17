@@ -5,9 +5,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LegacyAPIController;
 
-$prefix_helpers = settings("helpers.base_helpers", "helpers");
-$prefix_economy = settings("economy.base_economy", "economy");
-$prefix_events = settings("events.base_events", "events");
+$prefix_helpers = settings("helpers.url_prefix", "helpers");
+$prefix_economy = settings("economy.url_prefix", "economy");
+$prefix_events = settings("events.url_prefix", "events");
 
 Route::get("/api/user", function (Request $request) {
     return $request->user();

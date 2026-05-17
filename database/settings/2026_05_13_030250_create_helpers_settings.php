@@ -9,6 +9,6 @@ return new class extends SettingsMigration {
     public function up(): void
     {
         $defaults = HelpersSettings::defaults();
-        $this->migrator->add("helpers.base_helpers", $defaults["base_helpers"]);
+        $this->migrator->add("helpers.url_prefix", $defaults["url_prefix"]);
     }
 };

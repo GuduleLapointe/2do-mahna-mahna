@@ -8,9 +8,9 @@ return new class extends SettingsMigration {
     public function up(): void
     {
         $defaults = EconomySettings::defaults();
-        $this->migrator->add("economy.base_economy", $defaults["base_economy"]);
+        $this->migrator->add("economy.url_prefix", $defaults["url_prefix"]);
 
         $defaults = EventsSettings::defaults();
-        $this->migrator->add("events.base_events", $defaults["base_events"]);
+        $this->migrator->add("events.url_prefix", $defaults["url_prefix"]);
     }
 };

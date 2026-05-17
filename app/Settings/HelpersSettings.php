@@ -6,7 +6,7 @@ use Spatie\LaravelSettings\Settings;
 
 class HelpersSettings extends Settings
 {
-    public string $base_helpers = "";
+    public string $url_prefix = "";
 
     public static function group(): string
     {
@@ -19,7 +19,7 @@ class HelpersSettings extends Settings
     public static function defaults(): array
     {
         return [
-            "base_helpers" => "helpers",
+            "url_prefix" => "helpers",
         ];
     }
 }
