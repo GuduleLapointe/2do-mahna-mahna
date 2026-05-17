@@ -49,6 +49,8 @@ namespace App\Filament\Pages;
 
 use App\Settings\GeneralSettings;
 use App\Settings\HelpersSettings;
+use App\Settings\EconomySettings;
+use App\Settings\EventsSettings;
 use App\Settings\DatabaseSettings;
 use Filament\Pages\SettingsPage;
 
@@ -85,6 +87,19 @@ class Settings extends SettingsPage
         return $schema
             ->extraAttributes(["class" => "settings-form general-settings"])
             ->schema([
+                Section::make(__("Application"))
+                    ->icon("carbon-settings-adjust")
+                    ->collapsible()
+                    ->schema([
+                        // TextInput::make("app_name")
+                        //     ->label(__("Application Name"))
+                        //     ->inlineLabel(), // inlineLabel here is fine
+                        Select::make("timezone")
+                            ->label(__("Timezone"))
+                            ->options($tzOptions)
+                            ->searchable()
+                            ->inlineLabel(), // inlineLabel here is fine
+                    ]),
                 Section::make(__("Helpers"))
                     ->icon("carbon-connect")
                     ->collapsible()
@@ -93,27 +108,24 @@ class Settings extends SettingsPage
                             ->label(__("Helpers base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
+                    ]),
+                Section::make(__("Economy"))
+                    ->icon("carbon-connect")
+                    ->collapsible()
+                    ->schema([
                         TextInput::make("base_economy")
                             ->label(__("Economy base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
+                    ]),
+                Section::make(__("Events"))
+                    ->icon("carbon-connect")
+                    ->collapsible()
+                    ->schema([
                         TextInput::make("base_events")
                             ->label(__("Events base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
-                    ]),
-                Section::make(__("General"))
-                    ->icon("carbon-settings-adjust")
-                    ->collapsible()
-                    ->schema([
-                        TextInput::make("app_name")
-                            ->label(__("Application Name"))
-                            ->inlineLabel(), // inlineLabel here is fine
-                        Select::make("timezone")
-                            ->label(__("Timezone"))
-                            ->options($tzOptions)
-                            ->searchable()
-                            ->inlineLabel(), // inlineLabel here is fine
                     ]),
                 Section::make(__("Search Engine"))
                     ->description(
@@ -282,6 +294,8 @@ class Settings extends SettingsPage
             array_merge(
                 app(GeneralSettings::class)->toArray(),
                 app(HelpersSettings::class)->toArray(),
+                app(EconomySettings::class)->toArray(),
+                app(EventsSettings::class)->toArray(),
                 app(DatabaseSettings::class)->toArray(),
             ),
         );
@@ -308,6 +322,8 @@ class Settings extends SettingsPage
             $settings_tabs = [
                 app(GeneralSettings::class),
                 app(HelpersSettings::class),
+                app(EconomySettings::class),
+                app(EventsSettings::class),
                 app(DatabaseSettings::class),
             ];
 

@@ -33,8 +33,8 @@ describe("/api/user", function () {
 
 beforeEach(function () {
     $this->prefix_helpers = "/" . settings("helpers.base_helpers", "helpers");
-    $this->prefix_economy = "/" . settings("helpers.base_economy", "currency");
-    $this->prefix_events = "/" . settings("helpers.base_events", "events");
+    $this->prefix_economy = "/" . settings("economy.base_economy", "economy");
+    $this->prefix_events = "/" . settings("events.base_events", "events");
 });
 
 describe("helpers", function () {

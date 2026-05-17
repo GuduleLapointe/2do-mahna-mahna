@@ -11,7 +11,8 @@ use App\Models\User;
 use App\Settings\DatabaseSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\HelpersSettings;
-use Filament\Forms\Testing\TestsForms;
+use App\Settings\EconomySettings;
+use App\Settings\EventsSettings;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -41,10 +42,9 @@ describe("Settings update", function () {
         // Submit the form
         Livewire::test(Settings::class)
             ->fillForm([
-                "app_name" => "New App Name",
                 "timezone" => "UTC",
                 "base_helpers" => "new_helpers",
-                "base_economy" => "new_currency",
+                "base_economy" => "new_economy",
                 "base_events" => "new_events",
                 "search" => [
                     "type" => "mysql",
@@ -66,15 +66,20 @@ describe("Settings update", function () {
         // Verify data persisted - reset container to force fresh instances
         app()->forgetInstance(GeneralSettings::class);
         app()->forgetInstance(HelpersSettings::class);
+        app()->forgetInstance(EconomySettings::class);
+        app()->forgetInstance(EventsSettings::class);
         app()->forgetInstance(DatabaseSettings::class);
 
         $general = app(GeneralSettings::class);
-        expect($general->app_name)->toBe("New App Name");
         expect($general->timezone)->toBe("UTC");
 
         $helpers = app(HelpersSettings::class);
         expect($helpers->base_helpers)->toBe("new_helpers");
-        expect($helpers->base_economy)->toBe("new_currency");
+
+        $helpers = app(EconomySettings::class);
+        expect($helpers->base_economy)->toBe("new_economy");
+
+        $helpers = app(EventsSettings::class);
         expect($helpers->base_events)->toBe("new_events");
 
         $database = app(DatabaseSettings::class);
