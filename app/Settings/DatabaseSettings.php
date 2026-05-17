@@ -27,7 +27,7 @@ class DatabaseSettings extends Settings
     public static function defaults(): array
     {
         // Use Laravel config as default, it already contains proper formats for
-        // sqlite, mysql and postgresql
+        // sqlite, mysql and pgsql
 
         $connections = config("database.connections");
         $app_default = config("database.default", "sqlite");

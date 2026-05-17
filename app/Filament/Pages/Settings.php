@@ -70,6 +70,8 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Facades\FilamentView;
 
+use Illuminate\Support\Facades\Log;
+
 class Settings extends SettingsPage
 {
     protected static string $settings = GeneralSettings::class;
@@ -83,6 +85,9 @@ class Settings extends SettingsPage
             timezone_identifiers_list(),
             timezone_identifiers_list(),
         );
+        $prefix_helpers = settings("helpers.url_prefix");
+        $prefix_economy = settings("economy.url_prefix");
+        $prefix_events = settings("events.url_prefix");
 
         return $schema
             ->extraAttributes(["class" => "settings-form general-settings"])
@@ -94,7 +99,7 @@ class Settings extends SettingsPage
                         // TextInput::make("app_name")
                         //     ->label(__("Application Name"))
                         //     ->inlineLabel(), // inlineLabel here is fine
-                        Select::make("timezone")
+                        Select::make("general.timezone")
                             ->label(__("Timezone"))
                             ->options($tzOptions)
                             ->searchable()
@@ -104,16 +109,30 @@ class Settings extends SettingsPage
                     ->icon("carbon-connect")
                     ->collapsible()
                     ->schema([
-                        TextInput::make("url_prefix")
+                        TextInput::make("helpers.url_prefix")
                             ->label(__("Helpers base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
+                        // web_search       /search
+                        TextInput::make("web_search")
+                            ->label(__("Web Search"))
+                            ->inlineLabel()
+                            ->prefix("/$prefix_helpers/"),
+                        // web_profile      /profile
+                        // web_assets       /assets
+                        // web_map          /map
+                        // web_guide        /helpers/guide.php
+                        // web_textgen      /helpers/textgen.php
+                        // offline          /Offline.php
+                        // search_register  /helpers/register.php
+                        // search_query     /helpers/query.php
+                        // status           /helpers/directory_info.php
                     ]),
                 Section::make(__("Economy"))
                     ->icon("carbon-connect")
                     ->collapsible()
                     ->schema([
-                        TextInput::make("url_prefix")
+                        TextInput::make("economy.url_prefix")
                             ->label(__("Economy base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
@@ -122,7 +141,7 @@ class Settings extends SettingsPage
                     ->icon("carbon-connect")
                     ->collapsible()
                     ->schema([
-                        TextInput::make("url_prefix")
+                        TextInput::make("events.url_prefix")
                             ->label(__("Events base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
@@ -167,7 +186,7 @@ class Settings extends SettingsPage
         $drivers = [
             "default" => __("Default (app storage)"),
             "mysql" => "MySQL",
-            "postgresql" => "PostgreSQL",
+            "pgsql" => "PostgreSQL",
             "sqlite" => "SQLite",
         ];
         if ($slug !== "robust") {
@@ -178,7 +197,7 @@ class Settings extends SettingsPage
         }
         return Group::make([
             Flex::make([
-                Select::make("$slug.type")
+                Select::make("database.$slug.type")
                     ->label($label)
                     ->extraAttributes([
                         "class" => "settings-database-name",
@@ -190,46 +209,48 @@ class Settings extends SettingsPage
                     ->grow(false)
                     ->reactive()
                     ->afterStateUpdated(
-                        fn($state, $set, $get) => $this->updateFields(
+                        fn($state, $set, $get) => $this->refreshFormFields(
                             $state,
                             $set,
                             $get,
                             $slug,
                         ),
                     ),
-                TextInput::make("$slug.host")
+                TextInput::make("database.$slug.host")
                     ->label("Host")
                     // ->hidden(
-                    //     fn($get) => in_array($get("$slug.type"), [
+                    //     fn($get) => in_array($get("database.$slug.type"), [
                     //         "default",
                     //         "sqlite",
                     //         "",
                     //     ]),
                     // )
                     ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("$slug.port")
+                TextInput::make("database.$slug.port")
                     ->label("Port")
                     ->numeric()
                     ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("$slug.database")
+                TextInput::make("database.$slug.database")
                     ->label("Database")
                     ->grow(true)
                     ->hidden($this->hideFor($slug, ["default"])),
-                TextInput::make("$slug.username")
+                TextInput::make("database.$slug.username")
                     ->label("Username")
+                    ->autocomplete(false)
                     ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("$slug.password")
+                TextInput::make("database.$slug.password")
                     ->label("Password")
+                    ->autocomplete(false)
                     ->password()
                     ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("$slug.prefix")
+                TextInput::make("database.$slug.prefix")
                     ->label("Prefix")
                     ->grow(false)
                     ->hidden($this->hideFor($slug, [], ["opensim", "robust"])),
             ])
                 ->columnSpanFull()
                 ->from("md"),
-            Hidden::make("$slug.trace")->default(
+            Hidden::make("database.$slug.trace")->default(
                 fn($get) => $this->buildTrace($get, $slug),
             ),
         ]);
@@ -242,45 +263,58 @@ class Settings extends SettingsPage
         $types[] = "opensim";
         return fn(
             $get,
-        ) => in_array($get("$slug.type"), $types) || in_array($slug, $slugs);
-        // return fn($get) => in_array($get("$slug.type"), $types);
+        ) => in_array($get("database.$slug.type"), $types) || in_array($slug, $slugs);
+        // return fn($get) => in_array($get("database.$slug.type"), $types);
     }
 
-    protected function updateFields($type, $set, $get, $slug)
+    /**
+     * Restore stored values for selected driver after type changed
+     */
+    protected function refreshFormFields($type, $set, $get, $slug)
     {
-        $trace = $get("$slug.trace") ?? [];
-        if ($type === "default") {
-            // Charge la config Laravel par défaut
-            $defaultConfig = config("database.default");
-            $set("$slug.hostname", $defaultConfig["host"] ?? null);
-            $set("$slug.port", $defaultConfig["port"] ?? null);
-            $set("$slug.database", $defaultConfig["database"] ?? null);
-            $set("$slug.user", $defaultConfig["username"] ?? null);
-            $set("$slug.password", $defaultConfig["password"] ?? null);
-        } else {
-            // Charge la config depuis trace
-            $config = $trace[$type] ?? [];
-            $set("$slug.hostname", $config["host"] ?? null);
-            $set("$slug.port", $config["port"] ?? null);
-            $set("$slug.database", $config["database"] ?? null);
-            $set("$slug.user", $config["user"] ?? null);
-            $set("$slug.password", $config["password"] ?? null);
+        $trace = $get("database.$slug.trace") ?? ["database" => "error"];
+        $previousType = $trace["connection"];
+        $selectedType = empty($type) ? "default" : $type;
+        $previousDriver = empty($previousType)
+            ? config("database.default")
+            : $previousType;
+        switch ($selectedType) {
+            case "default":
+                $selectedDriver = config("database.default");
+                break;
+            case "opensim":
+            case "robust":
+                // TODO: properly set driver to actual opensim or robust driver
+                $selectedDriver = "mysql";
+                break;
+            default:
+                $selectedDriver = $selectedType;
+        }
+        $previousConfig = array_merge_recursive(
+            // config("database.$selectedDriver") ?: [],
+            DatabaseSettings::defaults()[$selectedDriver] ??
+                (config("database.$selectedDriver") ?? []),
+            $trace[$selectedDriver] ?? [],
+        );
+        unset($previousConfig["trace"]);
+        foreach ($previousConfig as $key => $previousValue) {
+            $set("database.$slug.$key", $previousValue);
         }
     }
 
     protected function buildTrace($get, $slug)
     {
-        $trace = $get("$slug.trace") ?? [];
-        $currentType = $get("$slug.type");
+        $trace = $get("database.$slug.trace") ?? [];
+        $currentType = $get("database.$slug.type");
 
         // Met à jour la trace avec la config actuelle
         $trace["connection"] = $currentType;
         $trace[$currentType] = [
-            "host" => $get("$slug.hostname"),
-            "port" => $get("$slug.port"),
-            "database" => $get("$slug.database"),
-            "user" => $get("$slug.user"),
-            "password" => $get("$slug.password"),
+            "host" => $get("database.$slug.hostname"),
+            "port" => $get("database.$slug.port"),
+            "database" => $get("database.$slug.database"),
+            "user" => $get("database.$slug.user"),
+            "password" => $get("database.$slug.password"),
         ];
 
         return $trace;
@@ -291,13 +325,20 @@ class Settings extends SettingsPage
         $this->callHook("beforeFill");
 
         $data = $this->mutateFormDataBeforeFill(
-            array_merge(
-                app(GeneralSettings::class)->toArray(),
-                app(HelpersSettings::class)->toArray(),
-                app(EconomySettings::class)->toArray(),
-                app(EventsSettings::class)->toArray(),
-                app(DatabaseSettings::class)->toArray(),
-            ),
+            [
+                "general" => app(GeneralSettings::class)->toArray(),
+                "helpers" => app(HelpersSettings::class)->toArray(),
+                "economy" => app(EconomySettings::class)->toArray(),
+                "events" => app(EventsSettings::class)->toArray(),
+                "database" => app(DatabaseSettings::class)->toArray(),
+            ],
+            // array_merge(
+            //     app(GeneralSettings::class)->toArray(),
+            //     app(HelpersSettings::class)->toArray(),
+            //     app(EconomySettings::class)->toArray(),
+            //     app(EventsSettings::class)->toArray(),
+            //     app(DatabaseSettings::class)->toArray(),
+            // ),
         );
 
         $this->form->fill($data);
@@ -315,11 +356,12 @@ class Settings extends SettingsPage
             $this->beginDatabaseTransaction();
             $this->callHook("beforeValidate");
             $data = $this->form->getState();
+            Log::debug("Data received: " . print_r($data, true));
             $this->callHook("afterValidate");
             $data = $this->mutateFormDataBeforeSave($data);
             $this->callHook("beforeSave");
 
-            $settings_tabs = [
+            $settingsClasses = [
                 app(GeneralSettings::class),
                 app(HelpersSettings::class),
                 app(EconomySettings::class),
@@ -327,11 +369,15 @@ class Settings extends SettingsPage
                 app(DatabaseSettings::class),
             ];
 
-            foreach ($settings_tabs as $settings) {
-                $settings->fill(
-                    array_intersect_key($data, $settings->toArray()),
-                );
-                $settings->save();
+            foreach ($settingsClasses as $prefix => $settingsClass) {
+                $group = $settingsClass->group();
+                if ($data[$group] ?? false) {
+                    $settingsClass->fill(
+                        // array_intersect_key($data[$prefix], $settingsClass->toArray()),
+                        array_merge($settingsClass->toArray(), $data[$group]),
+                    );
+                    $settingsClass->save();
+                }
             }
 
             $this->callHook("afterSave");
