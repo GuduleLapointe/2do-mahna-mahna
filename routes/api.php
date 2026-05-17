@@ -5,14 +5,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LegacyAPIController;
 
-$prefix_helpers = settings("helpers.base_helpers", "helpersz");
-$prefix_currency = settings("helpers.base_currency", "currencyz");
+$prefix_helpers = settings("helpers.base_helpers", "helpers");
+$prefix_economy = settings("helpers.base_economy", "economy");
+$prefix_events = settings("helpers.base_events", "events");
 
 Route::get("/api/user", function (Request $request) {
     return $request->user();
 })->middleware("auth:sanctum");
 
-// Route de statut général
+// General status route
 Route::get("/status", function () {
     return response()->json(["status" => "OK"]);
 });
@@ -59,7 +60,21 @@ Route::prefix("api/v2")->group(function () {
 });
 
 // Legacy v2 helpers routing
-Route::prefix($prefix_helpers ?? "no_helpers")->group(function () {
+Route::prefix($prefix_helpers)->group(function () {
+    Route::get("/status", function () {
+        return response()->json(["status" => "OK"]);
+    });
+});
+
+// Legacy v2 currency routing
+Route::prefix($prefix_economy)->group(function () {
+    Route::get("/status", function () {
+        return response()->json(["status" => "OK"]);
+    });
+});
+
+// Events routing
+Route::prefix($prefix_events)->group(function () {
     Route::get("/status", function () {
         return response()->json(["status" => "OK"]);
     });

@@ -44,7 +44,8 @@ describe("Settings update", function () {
                 "app_name" => "New App Name",
                 "timezone" => "UTC",
                 "base_helpers" => "new_helpers",
-                "base_currency" => "new_currency",
+                "base_economy" => "new_currency",
+                "base_events" => "new_events",
                 "search" => [
                     "type" => "mysql",
                     "host" => "localhost",
@@ -73,7 +74,8 @@ describe("Settings update", function () {
 
         $helpers = app(HelpersSettings::class);
         expect($helpers->base_helpers)->toBe("new_helpers");
-        expect($helpers->base_currency)->toBe("new_currency");
+        expect($helpers->base_economy)->toBe("new_currency");
+        expect($helpers->base_events)->toBe("new_events");
 
         $database = app(DatabaseSettings::class);
         expect($database->search["type"])->toBe("mysql");

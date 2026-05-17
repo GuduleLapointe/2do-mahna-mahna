@@ -6,8 +6,9 @@ use Spatie\LaravelSettings\Settings;
 
 class HelpersSettings extends Settings
 {
-    public string $base_helpers = "helpers";
-    public string $base_currency = "currency";
+    public string $base_helpers = "";
+    public string $base_economy = "";
+    public string $base_events = "";
 
     public static function group(): string
     {
@@ -21,7 +22,8 @@ class HelpersSettings extends Settings
     {
         return [
             "base_helpers" => "helpers",
-            "base_currency" => "economy",
+            "base_economy" => "economy",
+            "base_events" => "events",
         ];
     }
 }

@@ -80,8 +80,12 @@ class Settings extends SettingsPage
                             ->label(__("Helpers base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
-                        TextInput::make("base_currency")
-                            ->label(__("Currency base URL"))
+                        TextInput::make("base_economy")
+                            ->label(__("Economy base URL"))
+                            ->inlineLabel()
+                            ->prefix(url("/") . "/"),
+                        TextInput::make("base_events")
+                            ->label(__("Events base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
                     ]),
