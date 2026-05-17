@@ -8,28 +8,41 @@
  * Robust  supports only mysql or pgsql
  * OpenSim supports only sqlite, mysql or pgsql
  * Search, Events, Offline and Currency can align to OpenSim requirement.
-
-    "sqlite" => [
-        "database" => env("{$SLUG}_DB_DATABASE", database_path("{$slug}.sqlite")),
-    ],
-
-    "mysql" => [
-        "driver" => "mysql",
-        "host" => env("{$SLUG}_DB_HOST", "127.0.0.1"),
-        "port" => env("{$SLUG}_DB_PORT", "3306"),
-        "database" => env("{$SLUG}_DB_DATABASE", "{$slug}"),
-        "username" => env("{$SLUG}_DB_USERNAME", "opensim"),
-        "password" => env("{$SLUG}_DB_PASSWORD", ""),
-    ],
-
-    "pgsql" => [
-        "driver" => "pgsql",
-        "host" => env("{$SLUG}_DB_HOST", "127.0.0.1"),
-        "port" => env("{$SLUG}_DB_PORT", "5432"),
-        "database" => env("{$SLUG}_DB_DATABASE", "{$slug}"),
-        "username" => env("{$SLUG}_DB_USERNAME", "opensim"),
-        "password" => env("{$SLUG}_DB_PASSWORD", ""),
-    ],
+ *
+ * Common Helpers configuration in OpenSimulator server to implement in
+ * settings
+ *
+ * Robust.HG.ini:
+[LoginService]
+     ; DestinationGuide = "${Const|BaseURL}/guide"
+     ; AvatarPicker = "${Const|BaseURL}/avatars"
+     SearchURL = "${Const|WebURL}/search/"
+[GridInfoService]
+     ;welcome = ${Const|BaseURL}/welcome
+     ;economy = ${Const|BaseURL}/economy
+     ;about = ${Const|BaseURL}/about
+     ;register = ${Const|BaseURL}/register
+     ;help = ${Const|BaseURL}/help
+     ;password = ${Const|BaseURL}/password
+     ;web_profile_url = http://webprofilesurl:ItsPort?name=[AGENT_NAME]
+     ;web_profile_url = "${Const|WebURL}/profile/?name=[AGENT_NAME]&session_id=[SESSION_ID]"
+ *
+ * OpenSim.ini:
+[Messaging]
+     ; OfflineMessageURL = ${Const|BaseURL}/Offline.php
+[DataSnapshot]
+     ;DATA_SRV_MISearch = "http://metaverseink.com/cgi-bin/register.py"
+     ;DATA_SRV_YourGrid = "${Const|WebURL}/helpers/register.php"
+     DATA_SRV_2do = "https://2do.directory/helpers/register.php"
+[Search]
+    Module = "OpenSimSearch"
+    ; SearchURL = "${Const|WebURL}/helpers/query.php"
+    ; SearchURL = "${Const|WebURL}/helpers/query.php?gk=${Const|BaseURL}:${Const|PublicPort}"
+[Economy]
+     ; economymodule = {BetaGridLikeMoneyModule|DTLNSLMoneyModule|Gloebit}
+     ; economy = ${Const|BaseURL}/economy // Same as Robust [GridInfoService] economy
+[UserProfiles]
+    AllowUserProfileWebURLs = true
  */
 
 namespace App\Filament\Pages;
