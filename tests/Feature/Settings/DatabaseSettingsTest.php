@@ -23,7 +23,7 @@ describe("DatabaseSettings", function () {
             ["search", "events", "robust", "opensim", "offline", "currency"]
             as $key
         ) {
-            expect($settings->{$key})->toHaveKey("type");
+            expect($settings->{$key})->toHaveKey("driver");
         }
     });
 
@@ -97,7 +97,9 @@ describe("DatabaseSettings", function () {
 
         expect($defaults)->toHaveKey("type");
         expect($defaults["type"])->toBe("default");
-        expect($defaults)->toHaveKey("trace");
+        expect($defaults)->toHaveKey("mysql");
+        expect($defaults)->toHaveKey("pgsql");
+        expect($defaults)->toHaveKey("sqlite");
     });
 
     test("group() returns correct identifier", function () {

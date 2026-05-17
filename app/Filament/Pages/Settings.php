@@ -62,6 +62,7 @@ use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Flex;
 use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\FusedGroup;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -146,6 +147,10 @@ class Settings extends SettingsPage
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
                     ]),
+                // Trace disabled, not properly implemented
+                // Hidden::make("database.trace")->default(
+                //     fn($get) => $this->buildTrace($get, $db_slug),
+                // ),
                 Section::make(__("Search Engine"))
                     ->description(
                         "General search services, single or multi-grid",
@@ -155,33 +160,38 @@ class Settings extends SettingsPage
                     ->columnSpanFull()
                     ->schema([
                         $this->makeCredentialsFields("search", __("Search")),
+                        // Not yet implemented:
                         $this->makeCredentialsFields("events", __("Events")),
                     ]),
-                // Section::make(__("OpenSim"))
-                //     ->description(
-                //         "Robust/OpenSim server databases, for grid helpers",
-                //     )
-                //     ->icon("carbon-cics-db2-connection")
-                //     ->collapsible()
-                //     ->columnSpanFull()
-                //     ->schema([
-                //         $this->makeCredentialsFields("robust", __("Robust")),
-                //         $this->makeCredentialsFields("opensim", __("OpenSim")),
-                //         $this->makeCredentialsFields(
-                //             "offline",
-                //             __("Offline Messages"),
-                //         ),
-                //         $this->makeCredentialsFields(
-                //             "currency",
-                //             __("Currency"),
-                //         ),
-                //     ]),
+                // Not yet implemented:
+                Section::make(__("OpenSim"))
+                    ->description(
+                        "Robust/OpenSim server databases, for grid helpers",
+                    )
+                    ->icon("carbon-cics-db2-connection")
+                    ->collapsible()
+                    ->columnSpanFull()
+                    ->schema([
+                        $this->makeCredentialsFields("robust", __("Robust")),
+                        $this->makeCredentialsFields("assets", __("Assets")),
+                        $this->makeCredentialsFields(
+                            "offline",
+                            __("Offline Messages"),
+                        ),
+                        $this->makeCredentialsFields("opensim", __("OpenSim")),
+                        $this->makeCredentialsFields("estate", __("Estate")),
+                        $this->makeCredentialsFields(
+                            "currency",
+                            __("Currency"),
+                        ),
+                        $this->makeCredentialsFields("gloebit", __("Gloebit")),
+                    ]),
             ]);
     }
 
-    protected function makeCredentialsFields($slug, $label = "")
+    protected function makeCredentialsFields($db_slug, $label = "")
     {
-        $label = $label ?: $slug;
+        $label = $label ?: $db_slug;
 
         $drivers = [
             "default" => __("Default (app storage)"),
@@ -189,136 +199,139 @@ class Settings extends SettingsPage
             "pgsql" => "PostgreSQL",
             "sqlite" => "SQLite",
         ];
-        if ($slug !== "robust") {
+        if ($db_slug !== "robust") {
             $drivers["robust"] = "-> use Robust";
         }
-        if ($slug !== "opensim") {
+        if ($db_slug !== "opensim") {
             $drivers["opensim"] = "-> use OpenSim";
         }
-        return Group::make([
-            Flex::make([
-                Select::make("database.$slug.type")
-                    ->label($label)
-                    ->extraAttributes([
-                        "class" => "settings-database-name",
-                    ])
-                    ->options($drivers)
-                    ->selectablePlaceholder(false)
-                    ->required()
-                    ->default("default")
-                    ->grow(false)
-                    ->reactive()
-                    ->afterStateUpdated(
-                        fn($state, $set, $get) => $this->refreshFormFields(
-                            $state,
-                            $set,
-                            $get,
-                            $slug,
-                        ),
+        if ($db_slug === "events") {
+            $drivers["search"] = "-> use Search";
+        }
+        return FusedGroup::make([
+            // Flex::make([
+            Select::make("database.$db_slug.type")
+                ->label(__("type"))
+                ->placeholder(__("type"))
+                ->extraAttributes([
+                    "class" => "settings-database-name",
+                ])
+                ->options($drivers)
+                ->selectablePlaceholder(false)
+                ->required()
+                ->default("default")
+                ->grow(false)
+                ->reactive()
+                ->afterStateUpdated(
+                    fn($state, $set, $get) => $this->refreshFormFields(
+                        $state,
+                        $set,
+                        $get,
+                        $db_slug,
                     ),
-                TextInput::make("database.$slug.host")
-                    ->label("Host")
-                    // ->hidden(
-                    //     fn($get) => in_array($get("database.$slug.type"), [
-                    //         "default",
-                    //         "sqlite",
-                    //         "",
-                    //     ]),
-                    // )
-                    ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("database.$slug.port")
-                    ->label("Port")
-                    ->numeric()
-                    ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("database.$slug.database")
-                    ->label("Database")
-                    ->grow(true)
-                    ->hidden($this->hideFor($slug, ["default"])),
-                TextInput::make("database.$slug.username")
-                    ->label("Username")
-                    ->autocomplete(false)
-                    ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("database.$slug.password")
-                    ->label("Password")
-                    ->autocomplete(false)
-                    ->password()
-                    ->hidden($this->hideFor($slug, ["default", "sqlite"])),
-                TextInput::make("database.$slug.prefix")
-                    ->label("Prefix")
-                    ->grow(false)
-                    ->hidden($this->hideFor($slug, [], ["opensim", "robust"])),
-            ])
-                ->columnSpanFull()
-                ->from("md"),
-            Hidden::make("database.$slug.trace")->default(
-                fn($get) => $this->buildTrace($get, $slug),
-            ),
-        ]);
+                ),
+            TextInput::make("database.$db_slug.host")
+                ->label(__("Host"))
+                ->placeholder(__("Host"))
+                // ->hidden(
+                //     fn($get) => in_array($get("database.$db_slug.type"), [
+                //         "default",
+                //         "sqlite",
+                //         "",
+                //     ]),
+                // )
+                ->hidden($this->hideFor($db_slug, ["default", "sqlite"])),
+            TextInput::make("database.$db_slug.port")
+                ->label(__("Port"))
+                ->placeholder(__("Port"))
+                ->numeric()
+                ->hidden($this->hideFor($db_slug, ["default", "sqlite"])),
+            TextInput::make("database.$db_slug.database")
+                ->label(__("Database"))
+                ->placeholder(__("Database"))
+                ->grow(true)
+                ->hidden($this->hideFor($db_slug, ["default"])),
+            TextInput::make("database.$db_slug.username")
+                ->label(__("Username"))
+                ->placeholder(__("Username"))
+                ->autocomplete(false)
+                ->hidden($this->hideFor($db_slug, ["default", "sqlite"])),
+            TextInput::make("database.$db_slug.password")
+                ->label(__("Password"))
+                ->placeholder(__("Password"))
+                ->autocomplete(false)
+                ->password()
+                ->hidden($this->hideFor($db_slug, ["default", "sqlite"])),
+            TextInput::make("database.$db_slug.prefix")
+                ->label(__("Prefix"))
+                ->placeholder(__("Prefix"))
+                ->grow(false)
+                ->hidden($this->hideFor($db_slug))
+                ->readonly($this->hideFor($db_slug, [], ["opensim", "robust"])),
+            // ])
+            //     ->columnSpanFull()
+            //     ->from("md"),
+        ])
+            ->label($label)
+            ->columns(7);
     }
 
-    protected function hideFor(string $slug, array $types = [], $slugs = [])
-    {
-        $types[] = "";
-        $types[] = "robust";
-        $types[] = "opensim";
-        return fn(
-            $get,
-        ) => in_array($get("database.$slug.type"), $types) || in_array($slug, $slugs);
-        // return fn($get) => in_array($get("database.$slug.type"), $types);
+    protected function hideFor(
+        string $db_slug,
+        array $types = [],
+        $db_slugs = [],
+    ) {
+        $core_types = ["mysql", "pgsql", "sqlite"];
+        return fn($get) => in_array($db_slug, $db_slugs) ||
+            !in_array($get("database.$db_slug.type"), $core_types);
     }
 
     /**
      * Restore stored values for selected driver after type changed
      */
-    protected function refreshFormFields($type, $set, $get, $slug)
+    protected function refreshFormFields($type, $set, $get, $db_slug)
     {
-        $trace = $get("database.$slug.trace") ?? ["database" => "error"];
-        $previousType = $trace["connection"];
-        $selectedType = empty($type) ? "default" : $type;
-        $previousDriver = empty($previousType)
-            ? config("database.default")
-            : $previousType;
-        switch ($selectedType) {
-            case "default":
-                $selectedDriver = config("database.default");
-                break;
-            case "opensim":
-            case "robust":
-                // TODO: properly set driver to actual opensim or robust driver
-                $selectedDriver = "mysql";
-                break;
-            default:
-                $selectedDriver = $selectedType;
-        }
-        $previousConfig = array_merge_recursive(
-            // config("database.$selectedDriver") ?: [],
-            DatabaseSettings::defaults()[$selectedDriver] ??
-                (config("database.$selectedDriver") ?? []),
-            $trace[$selectedDriver] ?? [],
-        );
-        unset($previousConfig["trace"]);
-        foreach ($previousConfig as $key => $previousValue) {
-            $set("database.$slug.$key", $previousValue);
+        // TODO: implement trace, to retrieve the latest saved config
+        // for requested type instead of defaults.
+        $previousConfig = DatabaseSettings::getConfig($db_slug);
+        $selectedConfig = DatabaseSettings::getConfig($type) ?? $previousConfig;
+
+        if (empty($previousConfig[$type]) || $type != $previousConfig[$type]) {
+            // Log::debug("Updating $db_slug fields for $type");
+            foreach ($selectedConfig as $key => $previousValue) {
+                $set("database.$db_slug.$key", $previousValue);
+            }
         }
     }
 
-    protected function buildTrace($get, $slug)
-    {
-        $trace = $get("database.$slug.trace") ?? [];
-        $currentType = $get("database.$slug.type");
+    /**
+     * Keep trace of saved configs, per database and per type, to get
+     * latest known config for the requested type instead of defaults.
+     *
+     * TODO: make it work (it doesn't)
+     */
+    // protected function buildTrace($get, $db_slug)
+    // {
 
-        // Met à jour la trace avec la config actuelle
-        $trace["connection"] = $currentType;
-        $trace[$currentType] = [
-            "host" => $get("database.$slug.hostname"),
-            "port" => $get("database.$slug.port"),
-            "database" => $get("database.$slug.database"),
-            "user" => $get("database.$slug.user"),
-            "password" => $get("database.$slug.password"),
-        ];
+    //     $trace =
+    //         settings("database.trace", DatabaseSettings::defaults())[
+    //             $db_slug
+    //         ] ?? [];
+    //     // $trace = $get("database.trace.$db_slug") ?? [];
+    //     $currentType = $get("database.$db_slug.type");
 
-        return $trace;
-    }
+    //     // Met à jour la trace avec la config actuelle
+    //     $trace["type"] = $currentType;
+    //     $config = DatabaseSettings::getConfig($currentType);
+    //     foreach ($config as $key => $value) {
+    //         $value = $get("database.$db_slug.$key") ?? $value;
+    //         // Log::debug("Set $key to $value");
+    //         $config["$key"] = $get("database.$db_slug.$key") ?? $value;
+    //     }
+    //     $trace[$currentType] = $config;
+
+    //     return [];
+    // }
 
     protected function fillForm(): void
     {
@@ -356,7 +369,7 @@ class Settings extends SettingsPage
             $this->beginDatabaseTransaction();
             $this->callHook("beforeValidate");
             $data = $this->form->getState();
-            Log::debug("Data received: " . print_r($data, true));
+            // Log::debug("Data received: " . print_r($data, true));
             $this->callHook("afterValidate");
             $data = $this->mutateFormDataBeforeSave($data);
             $this->callHook("beforeSave");

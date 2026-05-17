@@ -9,30 +9,18 @@ return new class extends SettingsMigration {
         // $default_connection = config("database.default") ?: "sqlite";
         // $defaults = DatabaseSettings::defaults()[$default_connection] ?? [];
         $defaults = DatabaseSettings::defaults();
-        $defaults_robust = array_merge($defaults["trace"]["mysql"], [
-            "host" => env("ROBUST_DB_HOST", "localhost"),
-            "port" => env("ROBUST_DB_PORT", "3306"),
-            "database" => env("ROBUST_DB_DATABASE", "opensim"),
-            "username" => env("ROBUST_DB_USERNAME", "opensim"),
-            "password" => env("ROBUST_DB_PASSWORD", ""),
-        ]);
-        $this->migrator->add("database.search", $defaults);
-        $this->migrator->add("database.events", $defaults);
-        $this->migrator->add(
-            "database.robust",
-            array_merge($defaults, ["type" => "mysql"], $defaults_robust),
-        );
-        $this->migrator->add(
-            "database.opensim",
-            array_merge($defaults, ["type" => "robust"], $defaults_robust),
-        );
-        $this->migrator->add(
-            "database.offline",
-            array_merge($defaults, ["type" => "robust"], $defaults_robust),
-        );
-        $this->migrator->add(
-            "database.currency",
-            array_merge($defaults, ["type" => "robust"], $defaults_robust),
-        );
+
+        $this->migrator->add("database.robust", $defaults["robust"]);
+        $this->migrator->add("database.profiles", $defaults["profiles"]);
+        $this->migrator->add("database.assets", $defaults["assets"]);
+
+        $this->migrator->add("database.opensim", $defaults["opensim"]);
+        $this->migrator->add("database.estate", $defaults["estate"]);
+        $this->migrator->add("database.offline", $defaults["offline"]);
+        $this->migrator->add("database.currency", $defaults["currency"]);
+        $this->migrator->add("database.gloebit", $defaults["gloebit"]);
+
+        $this->migrator->add("database.search", $defaults["search"]);
+        $this->migrator->add("database.events", $defaults["events"]);
     }
 };
