@@ -74,13 +74,13 @@ class AdminPanelProvider extends PanelProvider
                     ->icon("heroicon-m-user-circle"),
                 Action::make("repository")
                     ->url("https://github.com/GuduleLapointe/2do-mahna-mahna")
-                    ->icon("heroicon-o-folder")
+                    ->icon("carbon-repo-source-code")
                     ->label(__("Repository")),
                 Action::make("documentation")
                     ->url(
                         "https://github.com/GuduleLapointe/2do-mahna-mahna/wiki",
                     )
-                    ->icon("heroicon-o-book-open")
+                    ->icon("carbon-book")
                     ->label(__("Documentation")),
             ])
             ->discoverWidgets(

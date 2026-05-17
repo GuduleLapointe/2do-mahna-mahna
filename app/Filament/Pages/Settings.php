@@ -59,7 +59,8 @@ class Settings extends SettingsPage
 {
     protected static string $settings = GeneralSettings::class;
     // protected static string $helpers = HelpersSettings::class;
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+    // protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+    protected static string|BackedEnum|null $navigationIcon = "carbon-locked";
 
     public function form(Schema $schema): Schema
     {
