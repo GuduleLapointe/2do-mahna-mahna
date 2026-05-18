@@ -42,10 +42,13 @@ Route::prefix("api/v2")->group(function () {
 // Legacy v2 helpers routing
 Route::prefix($prefix_helpers)->group(function () {
     // lib/opensim-helpers/status.php
-    Route::get("/status", [LegacyAPIController::class, "include"])
-        ->default("path", "lib/opensim-helpers/status.php")
-        ->default("responseType", "text")
-        ->name("helpers.status");
+    Route::get("/status", function () {
+        // This works with https://2do-mahna-mahna.test/helpers/status
+        // return response()->json(["status" => "OK"]);
+
+        // This does not work despites calling the same https://2do-mahna-mahna.test/helpers/status
+        return app(LegacyAPIController::class)->include("status.php", "text");
+    })->name("helpers.status");
 
     // DO NOT CHANGE THE OTHER ROUTES!!!
     // THEY ARE SUPPOSED TO RETURN 501 FOR NOW.
