@@ -61,15 +61,54 @@ Route::prefix("api/v2")->group(function () {
 
 // Legacy v2 helpers routing
 Route::prefix($prefix_helpers)->group(function () {
+    // lib/opensim-helpers/status.php
     Route::get("/status", function () {
         return response()->json(["status" => "OK"]);
+    });
+
+    // lib/opensim-helpers/eventsparser.php
+    Route::get(
+        "/" . settings("helpers.eventsparser", "eventsparser.php"),
+        function () {
+            return response("Not implemented", 501);
+        },
+    );
+    // lib/opensim-helpers/guide.php
+    Route::get("/" . settings("helpers.guide", "guide.php"), function () {
+        return response("Not implemented", 501);
+    });
+    // lib/opensim-helpers/offline.php
+    Route::get("/" . settings("helpers.offline", "offline.php"), function () {
+        return response("Not implemented", 501);
+    });
+    // lib/opensim-helpers/query.php
+    Route::get("/" . settings("helpers.query", "query.php"), function () {
+        return response("Not implemented", 501);
+    });
+    // lib/opensim-helpers/register.php
+    Route::get("/" . settings("helpers.register", "register.php"), function () {
+        return response("Not implemented", 501);
+    });
+    // lib/opensim-helpers/textgen.php
+    Route::get("/" . settings("helpers.textgen", "textgen.php"), function () {
+        return response("Not implemented", 501);
     });
 });
 
 // Legacy v2 currency routing
 Route::prefix($prefix_economy)->group(function () {
     Route::get("/status", function () {
+        // Should include lib/opensim-helpers/status.php
         return response()->json(["status" => "OK"]);
+    });
+
+    // lib/opensim-helpers/currency.php (endpoint basename hardcoded in viewer)
+    Route::get("/currency.php", function () {
+        return response("Not implemented", 501);
+    });
+    // lib/opensim-helpers/landtool.php (endpoint basename hardcoded in viewer)
+    Route::get("/landtool.php", function () {
+        return response("Not implemented", 501);
     });
 });
 
