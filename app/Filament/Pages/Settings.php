@@ -109,16 +109,67 @@ class Settings extends SettingsPage
                 Section::make(__("Helpers"))
                     ->icon("carbon-connect")
                     ->collapsible()
+                    ->columnSpanFull()
                     ->schema([
                         TextInput::make("helpers.url_prefix")
                             ->label(__("Helpers base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
                         // web_search       /search
-                        TextInput::make("web_search")
-                            ->label(__("Web Search"))
+                        TextInput::make("helpers.search_url")
+                            ->label(__("OpenSimSearch - Query"))
+                            ->belowContent(
+                                __(
+                                    "Enable the viewer in-world search feature, to set in :ini",
+                                    [
+                                        "ini" =>
+                                            "OpenSim.ini -> [Search] -> SearchUrl",
+                                    ],
+                                ),
+                            )
                             ->inlineLabel()
                             ->prefix("/$prefix_helpers/"),
+                        TextInput::make("helpers.register")
+                            ->label(__("OpenSimSearch - Registration"))
+                            ->belowContent(
+                                __(
+                                    "List public parcels and objects in :opensimsearch module, to set in :ini",
+                                    [
+                                        "OpenSimSearch" => "OpenSimSearch",
+                                        "ini" =>
+                                            "OpenSim.ini -> [DataSnapshot] -> DATA_SRV_YourGrid",
+                                    ],
+                                ),
+                            )
+                            ->inlineLabel()
+                            ->prefix("/$prefix_helpers/"),
+                        TextInput::make("helpers.robust_search_url")
+                            ->label(__("Web Search URL"))
+                            ->inlineLabel()
+                            ->belowContent(
+                                __(
+                                    "Enable search in V3 viewers, websites and widgets, set in :ini",
+                                    [
+                                        "ini" =>
+                                            "Robust[.HG].ini -> [LoginService] -> SearchURL",
+                                    ],
+                                ),
+                            ),
+                        TextInput::make("helpers.destination_guide")
+                            ->label(__("Destination Guide URI"))
+                            ->inlineLabel()
+                            ->belowContent(
+                                __(
+                                    "Enable Guide in V3 viewers, set in :robust_ini (grid-wide) and/or :opensim_ini (per region)",
+                                    [
+                                        "robust_ini" =>
+                                            "Robust[.HG].ini -> [LoginService] -> DestinationGuide",
+                                        "opensim_ini" =>
+                                            "OpenSim.ini -> [SimulatorFeatures] -> DestinationGuideURI",
+                                    ],
+                                ),
+                            ),
+                        // ->prefix("/$prefix_helpers/"),
                         // web_profile      /profile
                         // web_assets       /assets
                         // web_map          /map
@@ -128,47 +179,41 @@ class Settings extends SettingsPage
                         // search_register  /helpers/register.php
                         // search_query     /helpers/query.php
                         // status           /helpers/directory_info.php
+                        // //     ]),
+                        // // // Trace disabled, not properly implemented
+                        // // // Hidden::make("database.trace")->default(
+                        // // //     fn($get) => $this->buildTrace($get, $db_slug),
+                        // // // ),
+                        // // Section::make(__("Search Engine"))
+                        //     ->description(
+                        //         "General search services, single or multi-grid",
+                        //     )
+                        //     ->icon("carbon-cics-db2-connection")
+                        //     ->collapsible()
+                        //     ->columnSpanFull()
+                        // ->schema([
+                        $this->makeCredentialsFields(
+                            "search",
+                            __("Search Database"),
+                        ),
                     ]),
-                Section::make(__("Economy"))
-                    ->icon("carbon-connect")
-                    ->collapsible()
-                    ->schema([
-                        TextInput::make("economy.url_prefix")
-                            ->label(__("Economy base URL"))
-                            ->inlineLabel()
-                            ->prefix(url("/") . "/"),
-                    ]),
+                // Not yet implemented:
                 Section::make(__("Events"))
                     ->icon("carbon-connect")
                     ->collapsible()
+                    ->columnSpanFull()
                     ->schema([
                         TextInput::make("events.url_prefix")
                             ->label(__("Events base URL"))
                             ->inlineLabel()
                             ->prefix(url("/") . "/"),
-                    ]),
-                // Trace disabled, not properly implemented
-                // Hidden::make("database.trace")->default(
-                //     fn($get) => $this->buildTrace($get, $db_slug),
-                // ),
-                Section::make(__("Search Engine"))
-                    ->description(
-                        "General search services, single or multi-grid",
-                    )
-                    ->icon("carbon-cics-db2-connection")
-                    ->collapsible()
-                    ->columnSpanFull()
-                    ->schema([
-                        $this->makeCredentialsFields("search", __("Search")),
-                        // Not yet implemented:
                         $this->makeCredentialsFields("events", __("Events")),
                     ]),
-                // Not yet implemented:
-                Section::make(__("OpenSim"))
+                Section::make(__("Robust"))
+                    ->icon("carbon-connect")
                     ->description(
                         "Robust/OpenSim server databases, for grid helpers",
                     )
-                    ->icon("carbon-cics-db2-connection")
                     ->collapsible()
                     ->columnSpanFull()
                     ->schema([
@@ -178,6 +223,20 @@ class Settings extends SettingsPage
                             "offline",
                             __("Offline Messages"),
                         ),
+                    ]),
+                // Not yet implemented:
+                Section::make(__("OpenSim"))
+                    ->description(
+                        "OpenSim server databases, shared with region simulators",
+                    )
+                    ->icon("carbon-cics-db2-connection")
+                    ->collapsible()
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make("economy.url_prefix")
+                            ->label(__("Economy base URL"))
+                            ->inlineLabel()
+                            ->prefix(url("/") . "/"),
                         $this->makeCredentialsFields("opensim", __("OpenSim")),
                         $this->makeCredentialsFields("estate", __("Estate")),
                         $this->makeCredentialsFields(

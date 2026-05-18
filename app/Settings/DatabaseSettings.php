@@ -105,8 +105,8 @@ class DatabaseSettings extends Settings
         ]);
         $defaults["search"] = array_merge($defaults["mysql"], [
             "database" => "ossearch",
-            "type" => "mysql",
-            "prefix" => "ossearch_",
+            "type" => "default",
+            // "prefix" => "ossearch_",
         ]);
 
         // Secondary databases (usually using one of the main database)

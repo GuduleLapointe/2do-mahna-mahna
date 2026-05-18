@@ -31,9 +31,11 @@ describe("Settings page", function () {
     test("has sections", function () {
         $url = Settings::getUrl();
         $this->get($url)
+            ->assertSee("Application")
             ->assertSee("Helpers")
-            ->assertSee("General")
-            ->assertSee("Search Engine");
+            ->assertSee("Robust")
+            ->assertSee("OpenSim");
+        // ->assertSee("Search Engine");
     })->depends("is accessible");
 });
 
