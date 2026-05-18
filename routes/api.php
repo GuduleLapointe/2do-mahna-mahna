@@ -1,9 +1,10 @@
 <?php
 
 // use App\Settings\GeneralSettings;
+use App\Http\Controllers\LegacyAPIController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\LegacyAPIController;
 
 $prefix_helpers = settings("helpers.url_prefix", "helpers");
 $prefix_economy = settings("economy.url_prefix", "economy");
@@ -43,11 +44,10 @@ Route::prefix("api/v2")->group(function () {
 Route::prefix($prefix_helpers)->group(function () {
     // lib/opensim-helpers/status.php
     Route::get("/status", function () {
-        // This works with https://2do-mahna-mahna.test/helpers/status
-        // return response()->json(["status" => "OK"]);
-
-        // This does not work despites calling the same https://2do-mahna-mahna.test/helpers/status
-        return app(LegacyAPIController::class)->include("status.php", "text");
+        return app(LegacyAPIController::class)->include(
+            "lib/opensim-helpers/status.php",
+            "text",
+        );
     })->name("helpers.status");
 
     // DO NOT CHANGE THE OTHER ROUTES!!!

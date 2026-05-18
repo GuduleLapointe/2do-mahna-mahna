@@ -45,8 +45,8 @@ describe("helpers", function () {
     });
 
     test("directory_info", function () {
-        $this->get($this->prefix_helpers . "/directory_info")->assertStatus(
-            500,
+        $this->get($this->prefix_helpers . "/directory_info.php")->assertStatus(
+            501,
         );
     });
 

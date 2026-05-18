@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Process;
+use Illuminate\Http\Response;
 
 class LegacyAPIController extends Controller
 {
     /**
      * Universal method to include and execute legacy PHP scripts
      *
-     * @param string $path Path to the script relative to lib/opensim-helpers/
-     * @param string $responseType Expected response type (text, html, xml, xmlrpc, json)
-     * @return \Illuminate\Http\Response
+     * @param  string  $path  Path to the script relative to lib/opensim-helpers/
+     * @param  string  $responseType  Expected response type (text, html, xml, xmlrpc, json)
+     * @return Response
      */
     public function include($path, $responseType = "text")
     {
@@ -39,9 +38,9 @@ class LegacyAPIController extends Controller
     /**
      * Format response based on expected type
      *
-     * @param mixed $content Content to format
-     * @param string $type Response type
-     * @return \Illuminate\Http\Response
+     * @param  mixed  $content  Content to format
+     * @param  string  $type  Response type
+     * @return Response
      */
     protected function formatResponse($content, $type = "text")
     {
@@ -50,6 +49,7 @@ class LegacyAPIController extends Controller
                 if (is_array($content)) {
                     return response()->json($content);
                 }
+
                 return response($content, 200, [
                     "Content-Type" => "application/json",
                 ]);
