@@ -93,6 +93,9 @@ class Settings extends SettingsPage
         return $schema
             ->extraAttributes(["class" => "settings-form general-settings"])
             ->schema([
+                // --------------------------------
+                //    Implemented or in progress
+                // --------------------------------
                 Section::make(__("Application"))
                     ->icon("carbon-settings-adjust")
                     ->collapsible()
@@ -111,6 +114,14 @@ class Settings extends SettingsPage
                     ->collapsible()
                     ->columnSpanFull()
                     ->schema([
+                        // search_register  /helpers/register.php
+                        // search_query     /helpers/query.php
+                        // web_profile      /profile
+                        // web_assets       /assets
+                        // web_map          /map
+                        // web_guide        /helpers/guide.php
+                        // web_textgen      /helpers/textgen.php
+                        // status           /helpers/directory_info.php
                         TextInput::make("helpers.url_prefix")
                             ->label(__("Helpers base URL"))
                             ->inlineLabel()
@@ -120,7 +131,7 @@ class Settings extends SettingsPage
                             ->label(__("OpenSimSearch - Query"))
                             ->belowContent(
                                 __(
-                                    "Enable the viewer in-world search feature, to set in :ini",
+                                    "Enable the viewer in-world search feature, as set in :ini",
                                     [
                                         "ini" =>
                                             "OpenSim.ini -> [Search] -> SearchUrl",
@@ -133,7 +144,7 @@ class Settings extends SettingsPage
                             ->label(__("OpenSimSearch - Registration"))
                             ->belowContent(
                                 __(
-                                    "List public parcels and objects in :opensimsearch module, to set in :ini",
+                                    "List public parcels and objects in :opensimsearch module, as set in :ini",
                                     [
                                         "OpenSimSearch" => "OpenSimSearch",
                                         "ini" =>
@@ -143,43 +154,32 @@ class Settings extends SettingsPage
                             )
                             ->inlineLabel()
                             ->prefix("/$prefix_helpers/"),
-                        TextInput::make("helpers.robust_search_url")
-                            ->label(__("Web Search URL"))
-                            ->inlineLabel()
-                            ->belowContent(
-                                __(
-                                    "Enable search in V3 viewers, websites and widgets, set in :ini",
-                                    [
-                                        "ini" =>
-                                            "Robust[.HG].ini -> [LoginService] -> SearchURL",
-                                    ],
-                                ),
-                            ),
-                        TextInput::make("helpers.destination_guide")
-                            ->label(__("Destination Guide URI"))
-                            ->inlineLabel()
-                            ->belowContent(
-                                __(
-                                    "Enable Guide in V3 viewers, set in :robust_ini (grid-wide) and/or :opensim_ini (per region)",
-                                    [
-                                        "robust_ini" =>
-                                            "Robust[.HG].ini -> [LoginService] -> DestinationGuide",
-                                        "opensim_ini" =>
-                                            "OpenSim.ini -> [SimulatorFeatures] -> DestinationGuideURI",
-                                    ],
-                                ),
-                            ),
-                        // ->prefix("/$prefix_helpers/"),
-                        // web_profile      /profile
-                        // web_assets       /assets
-                        // web_map          /map
-                        // web_guide        /helpers/guide.php
-                        // web_textgen      /helpers/textgen.php
-                        // offline          /Offline.php
-                        // search_register  /helpers/register.php
-                        // search_query     /helpers/query.php
-                        // status           /helpers/directory_info.php
-                        // //     ]),
+                        // TextInput::make("helpers.robust_search_url")
+                        //     ->label(__("Web Search URL"))
+                        //     ->inlineLabel()
+                        //     ->belowContent(
+                        //         __(
+                        //             "Enable search in V3 viewers, websites and widgets, set in :ini",
+                        //             [
+                        //                 "ini" =>
+                        //                     "Robust[.HG].ini -> [LoginService] -> SearchURL",
+                        //             ],
+                        //         ),
+                        //     ),
+                        // TextInput::make("helpers.destination_guide")
+                        //     ->label(__("Destination Guide URI"))
+                        //     ->inlineLabel()
+                        //     ->belowContent(
+                        //         __(
+                        //             "Enable Guide in V3 viewers, set in :robust_ini (grid-wide) and/or :opensim_ini (per region)",
+                        //             [
+                        //                 "robust_ini" =>
+                        //                     "Robust[.HG].ini -> [LoginService] -> DestinationGuide",
+                        //                 "opensim_ini" =>
+                        //                     "OpenSim.ini -> [SimulatorFeatures] -> DestinationGuideURI",
+                        //             ],
+                        //         ),
+                        //     ),
                         // // // Trace disabled, not properly implemented
                         // // // Hidden::make("database.trace")->default(
                         // // //     fn($get) => $this->buildTrace($get, $db_slug),
@@ -197,54 +197,57 @@ class Settings extends SettingsPage
                             __("Search Database"),
                         ),
                     ]),
-                // Not yet implemented:
-                Section::make(__("Events"))
-                    ->icon("carbon-connect")
-                    ->collapsible()
-                    ->columnSpanFull()
-                    ->schema([
-                        TextInput::make("events.url_prefix")
-                            ->label(__("Events base URL"))
-                            ->inlineLabel()
-                            ->prefix(url("/") . "/"),
-                        $this->makeCredentialsFields("events", __("Events")),
-                    ]),
-                Section::make(__("Robust"))
-                    ->icon("carbon-connect")
-                    ->description(
-                        "Robust/OpenSim server databases, for grid helpers",
-                    )
-                    ->collapsible()
-                    ->columnSpanFull()
-                    ->schema([
-                        $this->makeCredentialsFields("robust", __("Robust")),
-                        $this->makeCredentialsFields("assets", __("Assets")),
-                        $this->makeCredentialsFields(
-                            "offline",
-                            __("Offline Messages"),
-                        ),
-                    ]),
-                // Not yet implemented:
-                Section::make(__("OpenSim"))
-                    ->description(
-                        "OpenSim server databases, shared with region simulators",
-                    )
-                    ->icon("carbon-cics-db2-connection")
-                    ->collapsible()
-                    ->columnSpanFull()
-                    ->schema([
-                        TextInput::make("economy.url_prefix")
-                            ->label(__("Economy base URL"))
-                            ->inlineLabel()
-                            ->prefix(url("/") . "/"),
-                        $this->makeCredentialsFields("opensim", __("OpenSim")),
-                        $this->makeCredentialsFields("estate", __("Estate")),
-                        $this->makeCredentialsFields(
-                            "currency",
-                            __("Currency"),
-                        ),
-                        $this->makeCredentialsFields("gloebit", __("Gloebit")),
-                    ]),
+
+                // ------------------------
+                //    Not yet implemented
+                // ------------------------
+                // Section::make(__("Events"))
+                //     ->icon("carbon-connect")
+                //     ->collapsible()
+                //     ->columnSpanFull()
+                //     ->schema([
+                //         TextInput::make("events.url_prefix")
+                //             ->label(__("Events base URL"))
+                //             ->inlineLabel()
+                //             ->prefix(url("/") . "/"),
+                //         $this->makeCredentialsFields("events", __("Events")),
+                //     ]),
+                // Section::make(__("Robust"))
+                //     ->icon("carbon-connect")
+                //     ->description(
+                //         "Robust/OpenSim server databases, for grid helpers",
+                //     )
+                //     ->collapsible()
+                //     ->columnSpanFull()
+                //     ->schema([
+                //         $this->makeCredentialsFields("robust", __("Robust")),
+                //         $this->makeCredentialsFields("assets", __("Assets")),
+                //         $this->makeCredentialsFields(
+                //             "offline",
+                //             __("Offline Messages"),
+                //         ),
+                //     ]),
+                // // Not yet implemented:
+                // Section::make(__("OpenSim"))
+                //     ->description(
+                //         "OpenSim server databases, shared with region simulators",
+                //     )
+                //     ->icon("carbon-cics-db2-connection")
+                //     ->collapsible()
+                //     ->columnSpanFull()
+                //     ->schema([
+                //         TextInput::make("economy.url_prefix")
+                //             ->label(__("Economy base URL"))
+                //             ->inlineLabel()
+                //             ->prefix(url("/") . "/"),
+                //         $this->makeCredentialsFields("opensim", __("OpenSim")),
+                //         $this->makeCredentialsFields("estate", __("Estate")),
+                //         $this->makeCredentialsFields(
+                //             "currency",
+                //             __("Currency"),
+                //         ),
+                //         $this->makeCredentialsFields("gloebit", __("Gloebit")),
+                //     ]),
             ]);
     }
 
