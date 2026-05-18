@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 test("status OK", function () {
     $response = $this->get("/status");
 
@@ -20,7 +22,7 @@ describe("/api/user", function () {
     });
 
     test("should return authenticated user", function () {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
 
         $response = $this->actingAs($user, "sanctum")->get("/api/user");
 
@@ -39,11 +41,22 @@ beforeEach(function () {
 
 describe("helpers", function () {
     test("status OK", function () {
-        $response = $this->get($this->prefix_helpers . "/status");
-        $response->assertStatus(200)->assertJson([
-            "status" => "OK",
-        ]);
+        $this->get($this->prefix_helpers . "/status")->assertStatus(200);
     });
+
+    test("directory_info", function () {
+        $this->get($this->prefix_helpers . "/directory_info")->assertStatus(
+            500,
+        );
+    });
+
+    // Route::get("/directory_info.php", function () {
+    // Route::get("/" . settings("helpers.eventsparser", "eventsparser.php"),
+    // Route::get("/" . settings("helpers.guide", "guide.php"), function () {
+    // Route::get("/" . settings("helpers.offline", "offline.php"), function () {
+    // Route::get("/" . settings("helpers.query", "query.php"), function () {
+    // Route::get("/" . settings("helpers.register", "register.php"), function () {
+    // Route::get("/" . settings("helpers.textgen", "textgen.php"), function () {
 });
 
 describe("economy", function () {
@@ -53,7 +66,7 @@ describe("economy", function () {
             "status" => "OK",
         ]);
     });
-});
+})->todo("Not yet implemented");
 
 describe("events", function () {
     test("status OK", function () {

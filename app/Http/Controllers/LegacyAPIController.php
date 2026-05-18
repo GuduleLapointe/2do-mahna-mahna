@@ -7,50 +7,65 @@ use Illuminate\Support\Facades\Process;
 
 class LegacyAPIController extends Controller
 {
-    protected function callLegacyScript($endpoint, $method = 'GET', $data = [])
+    /**
+     * Universal method to include and execute legacy PHP scripts
+     *
+     * @param string $path Path to the script relative to lib/opensim-helpers/
+     * @param string $responseType Expected response type (text, html, xml, xmlrpc, json)
+     * @return \Illuminate\Http\Response
+     */
+    public function include($path, $responseType = "text")
     {
-        $command = ['php', base_path('legacy/aggregator.php')];
-        
-        if ($method === 'POST') {
-            $command[] = 'POST:' . $endpoint;
-            $command[] = json_encode($data);
-        } else {
-            $command[] = $endpoint;
-            if (!empty($data)) {
-                $command[] = '?' . http_build_query($data);
-            }
+        if (!file_exists($path)) {
+            abort(404, "Legacy helper script not found: " . $path);
         }
-        
-        $process = Process::run($command);
-        
-        if (!$process->successful()) {
-            abort(500, 'Legacy script error: ' . $process->errorOutput());
+
+        // Capture output buffer to get the script output
+        ob_start();
+
+        try {
+            // Include the legacy script
+            include $path;
+            $output = ob_get_clean();
+
+            // Format the output based on response type
+            return $this->formatResponse($output, $responseType);
+        } catch (\Exception $e) {
+            ob_end_clean();
+            abort(500, "Error executing legacy script: " . $e->getMessage());
         }
-        
-        return $process->output();
     }
-    
-    // API v3 Events
-    public function events() { return $this->callLegacyScript('/api/v3/events'); }
-    public function eventsLsl() { return $this->callLegacyScript('/api/v3/events/lsl'); }
-    public function eventsJson() { return $this->callLegacyScript('/api/v3/events/json'); }
-    public function eventsBoard() { return $this->callLegacyScript('/api/v3/events/board.png'); }
-    
-    // API v3 Scrup
-    public function scrupGetVersion() { return $this->callLegacyScript('/api/v3/scrup/get-version'); }
-    public function scrupRegisterServer(Request $request) { return $this->callLegacyScript('/api/v3/scrup/register/server', 'POST', $request->all()); }
-    public function scrupRegisterScript(Request $request) { return $this->callLegacyScript('/api/v3/scrup/register/script', 'POST', $request->all()); }
-    public function scrupRegisterClient(Request $request) { return $this->callLegacyScript('/api/v3/scrup/register/client', 'POST', $request->all()); }
-    
-    // Legacy API v2
-    public function legacyEvents() { return $this->callLegacyScript('/api/v2/events'); }
-    
-    // EOL API v1
-    public function eolEvents() { return $this->callLegacyScript('/events.lsl'); }
-    
-    // Fallback
-    public function fallbackEvents(Request $request) {
-        $format = $request->query('format', 'lsl');
-        return $this->callLegacyScript('/events.php?format=' . $format);
+
+    /**
+     * Format response based on expected type
+     *
+     * @param mixed $content Content to format
+     * @param string $type Response type
+     * @return \Illuminate\Http\Response
+     */
+    protected function formatResponse($content, $type = "text")
+    {
+        switch (strtolower($type)) {
+            case "json":
+                if (is_array($content)) {
+                    return response()->json($content);
+                }
+                return response($content, 200, [
+                    "Content-Type" => "application/json",
+                ]);
+
+            case "xml":
+            case "xmlrpc":
+                return response($content, 200, ["Content-Type" => "text/xml"]);
+
+            case "html":
+                return response($content, 200, ["Content-Type" => "text/html"]);
+
+            case "text":
+            default:
+                return response($content, 200, [
+                    "Content-Type" => "text/plain",
+                ]);
+        }
     }
 }
