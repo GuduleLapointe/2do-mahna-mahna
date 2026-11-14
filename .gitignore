@@ -28,3 +28,4 @@ yarn-error.log
 /.zed
 CLAUDE.md
 .DS_Store
+.env.before_lerd
