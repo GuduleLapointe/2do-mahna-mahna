@@ -1,8 +1,20 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "gudulelapointe/2do-mahna-mahna",
-    "type": "project",
     "description": "Helpers enabling common functionalties required by OpenSimulator, like search, currency, events...",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Gudule Lapointe",
+            "email": "gudule@speculoos.world",
+            "homepage": "https://speculoos.world"
+        },
+        {
+            "name": "Olivier van Helden",
+            "homepage": "https://magiiic.com"
+        }
+    ],
     "keywords": [
         "2do directory",
         "2do events",
@@ -13,7 +25,6 @@
         "w4os",
         "opensim-helpers"
     ],
-    "license": "AGPL-3.0-or-later",
     "require": {
         "php": "^8.3",
         "bezhansalleh/filament-language-switch": "^4.3",
