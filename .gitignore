@@ -29,3 +29,16 @@ yarn-error.log
 CLAUDE.md
 .DS_Store
 .env.before_lerd
+
+# AI assistants' instructions, skills and tool settings are personal choices: shared conventions live in README.md and DEVELOPERS.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+opencode.json
+boost.json
+.mcp.json
+.claude/
+.cursor/
+.gemini/
+.junie/
+.github/copilot-instructions.md
