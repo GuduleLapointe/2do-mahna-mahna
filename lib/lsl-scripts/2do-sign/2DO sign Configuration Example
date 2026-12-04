@@ -1,0 +1,21 @@
+// Save this as a notecard named "Configuration" inside the prim.
+// Uncomment the needed keys, leave empty or comment for default values.
+// Lines beginning with // or # are ignored. Keys are case-insensitive.
+
+#text =
+//  Text to write. Empty: the name of the parcel, updated when it changes.
+#fontName = Roboto
+//  Font installed on the API server (2do.directory), not on the simulator.
+#fontColor = C8A05A
+#backgroundColor = 22252C
+//  Color names or hexadecimal values without #.
+#textSize = 0.6
+//  Text height, as a share of the face height. Long texts get smaller to fit.
+#activeSides = 1,3
+//  Comma-separated list of prim face numbers to write on.
+#ratio = 0
+//  Face aspect ratio (width/height). 0 = auto-detect from prim scale.
+#textureSize = 1024
+//  Longest side of the texture in pixels.
+#refreshTime = 600
+//  Seconds between checks of the parcel name.
