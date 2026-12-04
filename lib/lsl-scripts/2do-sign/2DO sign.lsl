@@ -1,8 +1,8 @@
 // 2DO sign
 //
-string version = "1.0.0";
+string version = "1.0.1";
 //
-// Name it "2DO sign 1.0.0" in the inventory: automatic updates read the version from the name.
+// Name it "2DO sign 1.0.1" in the inventory: automatic updates read the version from the name.
 //
 // Writes a text on faces of the prim, the parcel name by default (name band of a bus stop, door sign...).
 // The image is drawn by the 2do.directory API (the renderer of the 2DO board), so no font is needed
@@ -253,6 +253,8 @@ render()
 		];
 		string url = apiURL + "/events/board.png?" + llDumpList2String(args, "&");
 		debug("face " + (string)face + " " + url);
+		// The texture is multiplied by the face color: white shows it as drawn
+		llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_COLOR, face, <1.0, 1.0, 1.0>, 1.0]);
 		osSetDynamicTextureURLBlendFace("", "image", url, "width:" + (string)texW + ",height:" + (string)texH, TRUE, 2, 0, 255, face);
 	}
 }
