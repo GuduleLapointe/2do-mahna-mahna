@@ -4,8 +4,9 @@
 
 #text =
 //  Text to write. Empty: the name of the parcel, updated when it changes.
-#fontName = Roboto
-//  Font installed on the API server (2do.directory), not on the simulator.
+#fontName = Lexend-Regular
+//  Font installed on the API server (2do.directory), not on the simulator:
+//  Lexend-Thin to Lexend-Black, Roboto, DejaVu-Sans...
 #fontColor = C8A05A
 #backgroundColor = 22252C
 //  Color names or hexadecimal values without #.
