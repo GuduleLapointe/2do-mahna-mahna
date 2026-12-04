@@ -1,10 +1,11 @@
-// 2DO sign
+// 2DO parcel name sign
 //
-string version = "1.0.1";
+string version = "1.1.0";
 //
-// Name it "2DO sign 1.0.1" in the inventory: automatic updates read the version from the name.
+// Name it "2DO parcel name sign 1.1.0" in the inventory: automatic updates read the version from the name.
 //
-// Writes a text on faces of the prim, the parcel name by default (name band of a bus stop, door sign...).
+// Writes the name of the parcel (and of the region, when it differs) on faces of the prim: name band of a bus
+// stop, door sign...
 // The image is drawn by the 2do.directory API (the renderer of the 2DO board), so no font is needed
 // on the simulator.
 //
@@ -25,12 +26,11 @@ string version = "1.0.1";
 
 integer DEBUG = FALSE;
 
-string text = "";			// Empty: the name of the parcel
 string fontName = "Lexend-Regular";	// Font of the API server
 string fontColor = "C8A05A";
 string backgroundColor = "22252C";
 float textSize = 0.6;		// Text height, share of the face height
-integer textureSize = 1024;	// Longest side of the texture, the other one follows the face ratio
+integer textureSize = 1024;	// Side of the square texture
 list activeSides = [ 1, 3 ];	// Front and back of a flat box
 float ratio = 0.0;			// Face width/height, 0.0 to read it from the prim size
 float refreshTime = 600;	// Seconds between parcel name checks
@@ -163,8 +163,7 @@ getConfig()
 		string var = llToLower(llDumpList2String(llParseString2List(llStringTrim(llList2String(parse, 0), STRING_TRIM), ["_"], []), ""));
 		string val = llStringTrim(llDumpList2String(llList2List(parse, 1, -1), "="), STRING_TRIM);
 
-		if (var == "text") text = val;
-		else if (var == "fontname" && val != "") fontName = val;
+		if (var == "fontname" && val != "") fontName = val;
 		else if (var == "fontcolor" && val != "") fontColor = val;
 		else if (var == "backgroundcolor" && val != "") backgroundColor = val;
 		else if (var == "textsize" && val != "") textSize = (float)val;
@@ -194,21 +193,19 @@ float getFaceRatio(integer face)
 	return 1.0;
 }
 
-// Smallest power of two from 32 up to textureSize that holds `pixels`
-integer textureSide(float pixels)
-{
-	integer side = 32;
-	while (side < pixels && side < textureSize) side = side * 2;
-	return side;
-}
-
+// "Parcel, Region", or one of them when the other is empty or the same
 string currentText()
 {
-	if (text != "") return text;
-	return llList2String(llGetParcelDetails(llGetPos(), [PARCEL_DETAILS_NAME]), 0);
+	string parcel = llList2String(llGetParcelDetails(llGetPos(), [PARCEL_DETAILS_NAME]), 0);
+	string region = llGetRegionName();
+	if (parcel == "") return region;
+	if (region != "" && region != parcel) return parcel + ", " + region;
+	return parcel;
 }
 
-// The board image of the API holds only its bottom banner, stretched on the whole canvas
+// The board image of the API holds only its bottom banner, stretched on the whole canvas: the text drawn in the
+// middle of a square texture (the simulator makes every URL image square), of which the face shows only the
+// strip that has its own proportions, so the whole resolution goes to the text
 render()
 {
 	shownText = currentText();
@@ -218,29 +215,25 @@ render()
 	{
 		integer face = llList2Integer(activeSides, i);
 		float faceRatio = getFaceRatio(face);
-		integer texW = textureSize;
-		integer texH = textureSize;
-		if (faceRatio > 1) texH = textureSide(textureSize / faceRatio);
-		else texW = textureSide(textureSize * faceRatio);
+		vector repeats = <1.0, 1.0, 0.0>;
+		if (faceRatio > 1) repeats.y = 1.0 / faceRatio;
+		else repeats.x = faceRatio;
+		float stripW = textureSize * repeats.x;
+		float stripH = textureSize * repeats.y;
 
-		// Canvas of the API: the texture stretched to the face ratio, drawn at 512 px wide then scaled
-		float renderRatio = faceRatio * texH / texW;
-		float canvasW = texW;
-		float canvasH = texH;
-		if (renderRatio > 1) canvasW = texW * renderRatio;
-		else canvasH = texH / renderRatio;
-		float scale = 1.0;
-		if (canvasW > 512) scale = canvasW / 512;
-
-		// Text height from the face, smaller when a long text would not fit the width
-		float size = canvasH * textSize;
-		float widest = canvasW * 0.85 / (0.6 * llStringLength(shownText) + 0.01);
+		// Text height from the strip, smaller when a long text would not fit its width
+		float size = stripH * textSize;
+		float widest = stripW * 0.85 / (0.6 * llStringLength(shownText) + 0.01);
 		if (widest < size) size = widest;
 
+		// The API scales sizes given for a 512 px wide canvas
+		float scale = 1.0;
+		if (textureSize > 512) scale = textureSize / 512.0;
+
 		list args = [
-			"width=" + (string)texW,
-			"height=" + (string)texH,
-			"ratio=" + (string)renderRatio,
+			"width=" + (string)textureSize,
+			"height=" + (string)textureSize,
+			"ratio=1",
 			"logo=none",
 			"font=" + llEscapeURL(fontName),
 			"font-size=" + (string)(size / scale),
@@ -248,14 +241,17 @@ render()
 			"background=" + llEscapeURL(backgroundColor),
 			"banner-background=" + llEscapeURL(backgroundColor),
 			"separator-color=" + llEscapeURL(backgroundColor),
-			"banner-height=" + (string)(canvasH / scale),
+			"banner-height=" + (string)(textureSize / scale),
 			"banner-label=" + llEscapeURL(shownText)
 		];
 		string url = apiURL + "/events/board.png?" + llDumpList2String(args, "&");
 		debug("face " + (string)face + " " + url);
-		// The texture is multiplied by the face color: white shows it as drawn
-		llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_COLOR, face, <1.0, 1.0, 1.0>, 1.0]);
-		osSetDynamicTextureURLBlendFace("", "image", url, "width:" + (string)texW + ",height:" + (string)texH, TRUE, 2, 0, 255, face);
+		// White face (the texture is multiplied by its color), showing the middle strip of the texture
+		llSetLinkPrimitiveParamsFast(LINK_THIS, [
+			PRIM_COLOR, face, <1.0, 1.0, 1.0>, 1.0,
+			PRIM_TEXTURE, face, TEXTURE_BLANK, repeats, ZERO_VECTOR, 0.0
+		]);
+		osSetDynamicTextureURLBlendFace("", "image", url, "width:" + (string)textureSize + ",height:" + (string)textureSize, FALSE, 2, 0, 255, face);
 	}
 }
 

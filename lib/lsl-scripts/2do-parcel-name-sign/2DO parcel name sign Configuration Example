@@ -2,8 +2,6 @@
 // Uncomment the needed keys, leave empty or comment for default values.
 // Lines beginning with // or # are ignored. Keys are case-insensitive.
 
-#text =
-//  Text to write. Empty: the name of the parcel, updated when it changes.
 #fontName = Lexend-Regular
 //  Font installed on the API server (2do.directory), not on the simulator:
 //  Lexend-Thin to Lexend-Black, Roboto, DejaVu-Sans...
@@ -17,6 +15,6 @@
 #ratio = 0
 //  Face aspect ratio (width/height). 0 = auto-detect from prim scale.
 #textureSize = 1024
-//  Longest side of the texture in pixels.
+//  Side of the square texture in pixels.
 #refreshTime = 600
-//  Seconds between checks of the parcel name.
+//  Seconds between checks of the parcel and region names.
