@@ -1,8 +1,8 @@
 // 2DO parcel name sign
 //
-string version = "1.1.0";
+string version = "1.1.1";
 //
-// Name it "2DO parcel name sign 1.1.0" in the inventory: automatic updates read the version from the name.
+// Name it "2DO parcel name sign 1.1.1" in the inventory: automatic updates read the version from the name.
 //
 // Writes the name of the parcel (and of the region, when it differs) on faces of the prim: name band of a bus
 // stop, door sign...
@@ -241,7 +241,8 @@ render()
 			"background=" + llEscapeURL(backgroundColor),
 			"banner-background=" + llEscapeURL(backgroundColor),
 			"separator-color=" + llEscapeURL(backgroundColor),
-			"banner-height=" + (string)(textureSize / scale),
+			// A banner a bit taller than the canvas: the API sets the text low, this centres its capitals
+			"banner-height=" + (string)((textureSize + 0.31 * size) / scale),
 			"banner-label=" + llEscapeURL(shownText)
 		];
 		string url = apiURL + "/events/board.png?" + llDumpList2String(args, "&");
